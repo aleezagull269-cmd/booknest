@@ -102,10 +102,13 @@ public class ProductsController : Controller
         var avgRating = reviews.Count > 0 ? reviews.Average(r => r.Rating) : 0;
 
         var canReview = false;
+        var hasAlreadyReviewed = false;
         var userId = _userManager.GetUserId(User);
         if (!string.IsNullOrEmpty(userId))
         {
-            canReview = await _reviewService.CanCustomerReviewAsync(userId, id);
+            hasAlreadyReviewed = await _db.Reviews
+                .AnyAsync(r => r.UserId == userId && r.ProductId == id);
+            canReview = !hasAlreadyReviewed && await _reviewService.CanCustomerReviewAsync(userId, id);
         }
 
         return View(new ProductDetailsViewModel
@@ -114,6 +117,7 @@ public class ProductsController : Controller
             VisibleReviews = reviews,
             AverageRating = avgRating,
             CanReview = canReview,
+            HasAlreadyReviewed = hasAlreadyReviewed,
             NewReview = new ReviewCreateViewModel { ProductId = id }
         });
     }

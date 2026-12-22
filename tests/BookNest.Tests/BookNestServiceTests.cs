@@ -214,4 +214,43 @@ public class BookNestServiceTests : IDisposable
         var revResults = new List<ValidationResult>();
         Assert.False(Validator.TryValidateObject(invalidReview, new ValidationContext(invalidReview), revResults, true));
     }
+
+    [Fact]
+    public async Task ReviewService_AllowsOnlyDeliveredBuyerOnce_AndSupportsAdminModeration()
+    {
+        var (user, address, _, product) = await SeedBasicScenarioAsync(price: 1000m, stock: 5);
+        var cartService = new CartService(_db);
+        var orderService = new OrderService(_db, cartService);
+        var reviewService = new ReviewService(_db);
+
+        // Before purchasing, customer cannot review
+        Assert.False(await reviewService.CanCustomerReviewAsync(user.Id, product.Id));
+
+        await cartService.AddToCartAsync(user.Id, product.Id, 1);
+        var (_, order, _) = await orderService.PlaceOrderAsync(user.Id, address.Id);
+
+        // While Pending, customer still cannot review
+        Assert.False(await reviewService.CanCustomerReviewAsync(user.Id, product.Id));
+
+        // Deliver the order
+        await orderService.UpdateOrderStatusAsync(order!.Id, OrderStatus.Confirmed);
+        await orderService.UpdateOrderStatusAsync(order.Id, OrderStatus.Processing);
+        await orderService.UpdateOrderStatusAsync(order.Id, OrderStatus.Shipped);
+        await orderService.UpdateOrderStatusAsync(order.Id, OrderStatus.Delivered);
+
+        Assert.True(await reviewService.CanCustomerReviewAsync(user.Id, product.Id));
+
+        var first = await reviewService.AddReviewAsync(user.Id, product.Id, 5, "Excellent quality!");
+        Assert.True(first.Success);
+
+        // Duplicate review for same product must be blocked
+        var second = await reviewService.AddReviewAsync(user.Id, product.Id, 4, "Second try");
+        Assert.False(second.Success);
+
+        // Admin hides the review
+        var review = await _db.Reviews.FirstAsync();
+        var toggle = await reviewService.ToggleVisibilityAsync(review.Id);
+        Assert.True(toggle.Success);
+        Assert.True((await _db.Reviews.FindAsync(review.Id))!.IsHidden);
+    }
 }

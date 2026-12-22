@@ -23,6 +23,7 @@ public class ProductDetailsViewModel
     public List<Review> VisibleReviews { get; set; } = new();
     public double AverageRating { get; set; }
     public bool CanReview { get; set; }
+    public bool HasAlreadyReviewed { get; set; }
     public ReviewCreateViewModel NewReview { get; set; } = new();
 }
 

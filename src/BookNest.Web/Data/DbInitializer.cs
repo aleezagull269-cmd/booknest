@@ -85,6 +85,14 @@ public static class DbInitializer
             await SeedCatalogAsync(db);
             logger.LogInformation("Seeded demo categories and products.");
         }
+
+        // Seed a demo customer, delivered order, and sample verified reviews in Development/Docker
+        if ((env.IsDevelopment() || env.IsEnvironment("Docker")) && !await db.Reviews.AnyAsync())
+        {
+            var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+            await SeedDemoReviewsAsync(db, userManager);
+            logger.LogInformation("Seeded demo customer and sample product reviews.");
+        }
     }
 
     private static async Task SeedCatalogAsync(ApplicationDbContext db)
@@ -370,6 +378,100 @@ public static class DbInitializer
         };
 
         db.Products.AddRange(products);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedDemoReviewsAsync(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    {
+        const string demoEmail = "customer@booknest.pk";
+        var customer = await userManager.FindByEmailAsync(demoEmail);
+        if (customer is null)
+        {
+            customer = new ApplicationUser
+            {
+                UserName = demoEmail,
+                Email = demoEmail,
+                EmailConfirmed = true
+            };
+            var created = await userManager.CreateAsync(customer, "Customer!2026");
+            if (!created.Succeeded) return;
+
+            await userManager.AddToRoleAsync(customer, CustomerRole);
+            db.CustomerProfiles.Add(new CustomerProfile
+            {
+                UserId = customer.Id,
+                FullName = "Ayesha Siddiqui",
+                Phone = "0300-1234567"
+            });
+            db.Addresses.Add(new Address
+            {
+                UserId = customer.Id,
+                Label = "Home",
+                RecipientName = "Ayesha Siddiqui",
+                Phone = "0300-1234567",
+                StreetAddress = "House 14, Block H, Gulberg II",
+                City = "Lahore",
+                PostalCode = "54660",
+                IsDefault = true
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var sampleProducts = await db.Products.OrderBy(p => p.Id).Take(3).ToListAsync();
+        if (sampleProducts.Count == 0) return;
+
+        var subtotal = sampleProducts.Sum(p => p.Price);
+        var order = new Order
+        {
+            OrderNumber = "BN-20261201-DEMO",
+            UserId = customer.Id,
+            Status = OrderStatus.Delivered,
+            Subtotal = subtotal,
+            DeliveryCharge = 0m,
+            TotalAmount = subtotal,
+            ShippingRecipientName = "Ayesha Siddiqui",
+            ShippingPhone = "0300-1234567",
+            ShippingStreetAddress = "House 14, Block H, Gulberg II",
+            ShippingCity = "Lahore",
+            ShippingPostalCode = "54660",
+            CreatedAt = DateTime.UtcNow.AddDays(-5),
+            Items = sampleProducts.Select(p => new OrderItem
+            {
+                ProductId = p.Id,
+                ProductNameSnapshot = p.Name,
+                UnitPrice = p.Price,
+                Quantity = 1
+            }).ToList(),
+            Payment = new Payment
+            {
+                Method = PaymentMethod.CashOnDelivery,
+                Status = PaymentStatus.Paid,
+                Amount = subtotal,
+                PaidAt = DateTime.UtcNow.AddDays(-2)
+            }
+        };
+        db.Orders.Add(order);
+
+        var comments = new[]
+        {
+            "Original print quality and fast Cash on Delivery in Lahore. Highly recommended!",
+            "Clean binding, crisp pages, and arrived well-packaged without any corner damage.",
+            "Great value for the price in PKR. Will definitely order more books from BookNest."
+        };
+
+        for (var i = 0; i < sampleProducts.Count; i++)
+        {
+            db.Reviews.Add(new Review
+            {
+                ProductId = sampleProducts[i].Id,
+                UserId = customer.Id,
+                Rating = i == 1 ? 4 : 5,
+                Comment = comments[i],
+                IsHidden = false,
+                CreatedAt = DateTime.UtcNow.AddDays(-1)
+            });
+        }
+
         await db.SaveChangesAsync();
     }
 }

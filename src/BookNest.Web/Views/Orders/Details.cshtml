@@ -31,6 +31,13 @@
                             <td>
                                 <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
                                    class="text-decoration-none fw-semibold">@item.ProductNameSnapshot</a>
+                                @if (Model.Status == OrderStatus.Delivered)
+                                {
+                                    <div class="mt-1">
+                                        <a href="@Url.Action("Details", "Products", new { id = item.ProductId })#reviews"
+                                           class="btn btn-sm btn-outline-primary py-0 px-2">Write Review</a>
+                                    </div>
+                                }
                             </td>
                             <td>PKR @item.UnitPrice.ToString("N0")</td>
                             <td>@item.Quantity</td>
