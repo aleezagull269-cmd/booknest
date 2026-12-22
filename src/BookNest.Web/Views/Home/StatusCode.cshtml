@@ -1,0 +1,17 @@
+@{
+    var code = (int)(ViewBag.StatusCode ?? 500);
+    ViewData["Title"] = code == 404 ? "Page Not Found" : "Something Went Wrong";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-3 fw-bold text-muted">@code</h1>
+    <h2 class="h4 mb-3">
+        @(code == 404 ? "Sorry, we couldn't find that page." : "An unexpected error occurred.")
+    </h2>
+    <p class="text-muted mb-4">
+        @(code == 404
+            ? "The book, stationery item, or page you requested may have moved."
+            : "Please try again in a moment or return to our homepage.")
+    </p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-bn-primary">Back to BookNest Home</a>
+</div>

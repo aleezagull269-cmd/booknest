@@ -1,0 +1,148 @@
+@using BookNest.Web.Data
+@using BookNest.Web.Services
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject ICartService CartService
+@{
+    var cartCount = 0;
+    if (SignInManager.IsSignedIn(User))
+    {
+        var uid = UserManager.GetUserId(User);
+        if (!string.IsNullOrEmpty(uid))
+        {
+            cartCount = await CartService.GetCartItemCountAsync(uid);
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BookNest Pakistan</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg bn-navbar shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">BookNest</a>
+                <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Products" asp-action="Index">Shop Catalog</a>
+                        </li>
+                        @if (User.IsInRole(DbInitializer.AdminRole))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Admin Panel
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Dashboard</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Products">Products</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Categories">Categories</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Orders">Orders</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Customers">Customers</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Reviews">Reviews</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Reports">Sales Reports</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <form class="d-flex me-lg-3 my-2 my-lg-0" asp-controller="Products" asp-action="Index" method="get">
+                        <input class="form-control form-control-sm me-2" type="search" name="search"
+                               placeholder="Search books, authors..." aria-label="Search" />
+                        <button class="btn btn-sm btn-bn-accent" type="submit">Search</button>
+                    </form>
+
+                    <ul class="navbar-nav align-items-lg-center">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item me-2">
+                                <a class="nav-link" asp-controller="Cart" asp-action="Index">
+                                    Cart <span class="badge bg-warning text-dark">@cartCount</span>
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @User.Identity?.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">My Profile</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Addresses">Delivery Addresses</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Orders" asp-action="MyOrders">My Orders</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-3 py-1">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-sm btn-bn-accent ms-lg-2" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @if (TempData["Success"] is string successMsg)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @successMsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string errorMsg)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @errorMsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="bn-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div>
+                <strong>BookNest Pakistan</strong> — Books &amp; Stationery Delivered Nationwide (PKR • Cash on Delivery)
+            </div>
+            <div>
+                <a class="text-white-50 text-decoration-none me-3" asp-controller="Products" asp-action="Index">Catalog</a>
+                <a class="text-white-50 text-decoration-none" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

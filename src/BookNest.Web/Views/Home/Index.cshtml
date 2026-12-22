@@ -1,0 +1,97 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Books & Stationery in Pakistan";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+<section class="bn-hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="bn-hero-badge">Free Delivery on Orders Over PKR 3,000</span>
+            <h1 class="display-5 fw-bold mb-3">Your Corner for Books &amp; Fine Stationery in Pakistan</h1>
+            <p class="lead mb-4 opacity-90">
+                Explore Urdu classics, English fiction, university textbooks, and everyday stationery — delivered to your doorstep with Cash on Delivery.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-bn-accent btn-lg px-4">Browse All Products</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-sort="price_asc" class="btn btn-outline-light btn-lg px-4">Budget Picks</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (categories.Count > 0)
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Shop by Category</h2>
+            <a asp-controller="Products" asp-action="Index" class="text-decoration-none">View all &rarr;</a>
+        </div>
+        <div class="row g-3">
+            @foreach (var cat in categories)
+            {
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@cat.Id"
+                       class="bn-card d-block p-3 text-decoration-none text-dark h-100 text-center">
+                        <div class="fw-semibold">@cat.Name</div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">Featured Arrivals</h2>
+        <a asp-controller="Products" asp-action="Index" class="text-decoration-none">Explore catalog &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var product in Model)
+        {
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="bn-card h-100 d-flex flex-column">
+                    @if (!string.IsNullOrEmpty(product.ImageFileName))
+                    {
+                        <img src="/uploads/@product.ImageFileName" class="bn-product-img" alt="@product.Name" />
+                    }
+                    else
+                    {
+                        <div class="bn-product-placeholder">
+                            <span class="badge bg-dark mb-2">@product.ProductType</span>
+                            <span>@product.Name</span>
+                        </div>
+                    }
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <small class="text-muted">@product.Category?.Name</small>
+                        <h3 class="h6 fw-bold mt-1 mb-1">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
+                               class="text-decoration-none text-dark">@product.Name</a>
+                        </h3>
+                        @if (!string.IsNullOrEmpty(product.Author))
+                        {
+                            <small class="text-muted mb-2">by @product.Author</small>
+                        }
+                        else if (!string.IsNullOrEmpty(product.Brand))
+                        {
+                            <small class="text-muted mb-2">@product.Brand</small>
+                        }
+
+                        <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                            <span class="bn-price">PKR @product.Price.ToString("N0")</span>
+                            @if (product.IsAvailable)
+                            {
+                                <span class="badge bg-success-subtle text-success">In Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger">Out of Stock</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
