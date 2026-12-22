@@ -101,32 +101,24 @@ public class ProductsController : Controller
 
         var avgRating = reviews.Count > 0 ? reviews.Average(r => r.Rating) : 0;
 
-        var canReview = false;
-        var hasAlreadyReviewed = false;
         var userId = _userManager.GetUserId(User);
-        if (!string.IsNullOrEmpty(userId))
-        {
-            hasAlreadyReviewed = await _db.Reviews
-                .AnyAsync(r => r.UserId == userId && r.ProductId == id);
-            canReview = !hasAlreadyReviewed && await _reviewService.CanCustomerReviewAsync(userId, id);
-        }
 
         return View(new ProductDetailsViewModel
         {
             Product = product,
             VisibleReviews = reviews,
             AverageRating = avgRating,
-            CanReview = canReview,
-            HasAlreadyReviewed = hasAlreadyReviewed,
+            CanReview = true,
+            HasAlreadyReviewed = false,
             NewReview = new ReviewCreateViewModel { ProductId = id }
         });
     }
 
-    [Authorize]
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> AddReview(ReviewCreateViewModel model)
     {
-        var userId = _userManager.GetUserId(User)!;
+        var userId = _userManager.GetUserId(User);
 
         if (!ModelState.IsValid)
         {
@@ -135,7 +127,7 @@ public class ProductsController : Controller
         }
 
         var (success, message) = await _reviewService.AddReviewAsync(
-            userId, model.ProductId, model.Rating, model.Comment);
+            userId, model.ReviewerName, model.ProductId, model.Rating, model.Comment);
 
         TempData[success ? "Success" : "Error"] = message;
         return RedirectToAction(nameof(Details), new { id = model.ProductId });

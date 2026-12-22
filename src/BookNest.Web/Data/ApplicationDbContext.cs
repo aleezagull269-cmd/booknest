@@ -156,11 +156,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 t.HasCheckConstraint("CK_Payments_Amount_NonNegative", "[Amount] >= 0"));
         });
 
-        // Review: 1 per customer per product
+        // Review: open to both logged-in users and guest visitors
         builder.Entity<Review>(entity =>
         {
-            entity.HasIndex(r => new { r.ProductId, r.UserId }).IsUnique();
-
             entity.HasOne(r => r.Product)
                 .WithMany(p => p.Reviews)
                 .HasForeignKey(r => r.ProductId)
@@ -169,7 +167,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(r => r.User)
                 .WithMany(u => u.Reviews)
                 .HasForeignKey(r => r.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
 
             entity.ToTable(t =>
                 t.HasCheckConstraint("CK_Reviews_Rating_Range", "[Rating] >= 1 AND [Rating] <= 5"));

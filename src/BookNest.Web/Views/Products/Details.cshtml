@@ -103,55 +103,40 @@
         }
     </div>
 
-    @if (Model.CanReview)
-    {
-        <form asp-action="AddReview" method="post" class="border rounded p-3 mb-4 bg-light">
-            <input type="hidden" name="ProductId" value="@p.Id" />
-            <h3 class="h6 fw-bold mb-2">Write a Review (Verified Delivered Buyer)</h3>
-            <div class="row g-2 mb-2">
+    <form asp-action="AddReview" method="post" class="border rounded p-3 mb-4 bg-light">
+        <input type="hidden" name="ProductId" value="@p.Id" />
+        <h3 class="h6 fw-bold mb-2">Write a Review</h3>
+        <div class="row g-2 mb-2">
+            @if (User.Identity?.IsAuthenticated != true)
+            {
                 <div class="col-md-4">
-                    <label class="form-label small">Rating (1-5 Stars)</label>
-                    <select name="Rating" class="form-select" required>
-                        <option value="5">★★★★★ (5 - Excellent)</option>
-                        <option value="4">★★★★☆ (4 - Very Good)</option>
-                        <option value="3">★★★☆☆ (3 - Good)</option>
-                        <option value="2">★★☆☆☆ (2 - Fair)</option>
-                        <option value="1">★☆☆☆☆ (1 - Poor)</option>
-                    </select>
+                    <label class="form-label small">Your Name (Optional)</label>
+                    <input type="text" name="ReviewerName" class="form-control" maxlength="100"
+                           placeholder="e.g., Ali Raza" />
                 </div>
-                <div class="col-md-8">
-                    <label class="form-label small">Your Review</label>
-                    <textarea name="Comment" rows="2" class="form-control" required maxlength="1000"
-                              placeholder="Share your experience with this item..."></textarea>
-                </div>
+            }
+            <div class="col-md-4">
+                <label class="form-label small">Rating (1-5 Stars)</label>
+                <select name="Rating" class="form-select" required>
+                    <option value="5">★★★★★ (5 - Excellent)</option>
+                    <option value="4">★★★★☆ (4 - Very Good)</option>
+                    <option value="3">★★★☆☆ (3 - Good)</option>
+                    <option value="2">★★☆☆☆ (2 - Fair)</option>
+                    <option value="1">★☆☆☆☆ (1 - Poor)</option>
+                </select>
             </div>
-            <button type="submit" class="btn btn-sm btn-bn-primary">Submit Review</button>
-        </form>
-    }
-    else if (User.Identity?.IsAuthenticated != true)
-    {
-        <div class="alert alert-light border d-flex justify-content-between align-items-center mb-4">
-            <span class="small text-muted">Have you purchased and received this item? Sign in to leave a verified review.</span>
-            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Products", new { id = p.Id })"
-               class="btn btn-sm btn-outline-primary ms-2">Sign In</a>
+            <div class="col-md-@(User.Identity?.IsAuthenticated == true ? "8" : "4")">
+                <label class="form-label small">Your Review</label>
+                <textarea name="Comment" rows="2" class="form-control" required maxlength="1000"
+                          placeholder="Share your experience with this item..."></textarea>
+            </div>
         </div>
-    }
-    else if (Model.HasAlreadyReviewed)
-    {
-        <div class="alert alert-success small mb-4">
-            You have already submitted a review for this product. Thank you for your feedback!
-        </div>
-    }
-    else
-    {
-        <div class="alert alert-light border small text-muted mb-4">
-            Only verified buyers can review this item. Once you order this product and its status becomes <strong>Delivered</strong>, you can submit your rating and review here.
-        </div>
-    }
+        <button type="submit" class="btn btn-sm btn-bn-primary">Submit Review</button>
+    </form>
 
     @if (Model.VisibleReviews.Count == 0)
     {
-        <p class="text-muted mb-0">No reviews yet. Be the first verified buyer to review this product!</p>
+        <p class="text-muted mb-0">No reviews yet. Be the first to review this product!</p>
     }
     else
     {
@@ -160,7 +145,7 @@
             {
                 <div class="list-group-item px-0 py-3">
                     <div class="d-flex justify-content-between align-items-center">
-                        <strong>@(review.User?.Profile?.FullName ?? "BookNest Customer")</strong>
+                        <strong>@(review.ReviewerName ?? review.User?.Profile?.FullName ?? "BookNest Customer")</strong>
                         <small class="text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</small>
                     </div>
                     <div class="text-warning small mb-1">

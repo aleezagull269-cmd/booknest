@@ -23,7 +23,7 @@
                 {
                     <tr>
                         <td class="fw-semibold">@r.Product?.Name</td>
-                        <td>@(r.User?.Profile?.FullName ?? r.User?.Email)</td>
+                        <td>@(r.ReviewerName ?? r.User?.Profile?.FullName ?? r.User?.Email ?? "Guest Visitor")</td>
                         <td>@r.Rating / 5</td>
                         <td class="small">@r.Comment</td>
                         <td>

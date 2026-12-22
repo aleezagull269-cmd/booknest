@@ -31,6 +31,10 @@ public class ReviewCreateViewModel
 {
     public int ProductId { get; set; }
 
+    [MaxLength(100)]
+    [Display(Name = "Your Name")]
+    public string? ReviewerName { get; set; }
+
     [Required, Range(1, 5, ErrorMessage = "Please select a rating from 1 to 5 stars.")]
     public int Rating { get; set; } = 5;
 

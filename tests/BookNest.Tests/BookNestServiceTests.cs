@@ -216,38 +216,24 @@ public class BookNestServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ReviewService_AllowsOnlyDeliveredBuyerOnce_AndSupportsAdminModeration()
+    public async Task ReviewService_AllowsGuestsAndUsers_AndSupportsAdminModeration()
     {
-        var (user, address, _, product) = await SeedBasicScenarioAsync(price: 1000m, stock: 5);
-        var cartService = new CartService(_db);
-        var orderService = new OrderService(_db, cartService);
+        var (user, _, _, product) = await SeedBasicScenarioAsync(price: 1000m, stock: 5);
         var reviewService = new ReviewService(_db);
 
-        // Before purchasing, customer cannot review
-        Assert.False(await reviewService.CanCustomerReviewAsync(user.Id, product.Id));
-
-        await cartService.AddToCartAsync(user.Id, product.Id, 1);
-        var (_, order, _) = await orderService.PlaceOrderAsync(user.Id, address.Id);
-
-        // While Pending, customer still cannot review
-        Assert.False(await reviewService.CanCustomerReviewAsync(user.Id, product.Id));
-
-        // Deliver the order
-        await orderService.UpdateOrderStatusAsync(order!.Id, OrderStatus.Confirmed);
-        await orderService.UpdateOrderStatusAsync(order.Id, OrderStatus.Processing);
-        await orderService.UpdateOrderStatusAsync(order.Id, OrderStatus.Shipped);
-        await orderService.UpdateOrderStatusAsync(order.Id, OrderStatus.Delivered);
-
+        // Anyone (guest or logged-in) can review
+        Assert.True(await reviewService.CanCustomerReviewAsync(null, product.Id));
         Assert.True(await reviewService.CanCustomerReviewAsync(user.Id, product.Id));
 
-        var first = await reviewService.AddReviewAsync(user.Id, product.Id, 5, "Excellent quality!");
-        Assert.True(first.Success);
+        var guestReview = await reviewService.AddReviewAsync(null, "Guest Ali", product.Id, 5, "Great book!");
+        Assert.True(guestReview.Success);
 
-        // Duplicate review for same product must be blocked
-        var second = await reviewService.AddReviewAsync(user.Id, product.Id, 4, "Second try");
-        Assert.False(second.Success);
+        var userReview = await reviewService.AddReviewAsync(user.Id, null, product.Id, 4, "Nice print quality!");
+        Assert.True(userReview.Success);
 
-        // Admin hides the review
+        Assert.Equal(2, await _db.Reviews.CountAsync());
+
+        // Admin hides a review
         var review = await _db.Reviews.FirstAsync();
         var toggle = await reviewService.ToggleVisibilityAsync(review.Id);
         Assert.True(toggle.Success);

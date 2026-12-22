@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace BookNest.Web.Models;
 
 /// <summary>
-/// Customer product review and 1-5 rating; one per customer per delivered product.
+/// Product review and 1-5 rating; open to both registered customers and guest visitors.
 /// </summary>
 public class Review
 {
@@ -12,9 +12,11 @@ public class Review
     public int ProductId { get; set; }
     public Product? Product { get; set; }
 
-    [Required]
-    public string UserId { get; set; } = string.Empty;
+    public string? UserId { get; set; }
     public ApplicationUser? User { get; set; }
+
+    [MaxLength(100)]
+    public string? ReviewerName { get; set; }
 
     [Range(1, 5)]
     public int Rating { get; set; }
