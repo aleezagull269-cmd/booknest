@@ -1,0 +1,99 @@
+@model Order
+@{
+    ViewData["Title"] = $"Manage Order {Model.OrderNumber}";
+    var allowedNext = ViewBag.AllowedNextStatuses as IReadOnlyList<OrderStatus> ?? Array.Empty<OrderStatus>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Order @Model.OrderNumber</h1>
+        <small class="text-muted">Customer: @(Model.User?.Profile?.FullName ?? Model.User?.Email)</small>
+    </div>
+    <span class="badge bg-primary fs-6">@Model.Status</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="bn-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">Order Items</h2>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductNameSnapshot</td>
+                            <td>PKR @item.UnitPrice.ToString("N0")</td>
+                            <td>@item.Quantity</td>
+                            <td class="fw-semibold">PKR @item.LineTotal.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bn-card p-4">
+            <h2 class="h5 fw-bold mb-3">Update Order Status</h2>
+            @if (allowedNext.Count == 0)
+            {
+                <p class="text-muted mb-0">This order is in a terminal state (@Model.Status) and cannot be changed further.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var next in allowedNext)
+                    {
+                        var btnClass = next == OrderStatus.Cancelled ? "btn-outline-danger" : "btn-bn-primary";
+                        <form asp-action="UpdateOrderStatus" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="newStatus" value="@next" />
+                            <button type="submit" class="btn @btnClass">Mark as @next</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="bn-card p-4 mb-3">
+            <h2 class="h6 fw-bold mb-2">Shipping Address</h2>
+            <p class="mb-1 fw-semibold">@Model.ShippingRecipientName</p>
+            <p class="mb-1 small text-muted">@Model.ShippingStreetAddress</p>
+            <p class="mb-1 small text-muted">@Model.ShippingCity @Model.ShippingPostalCode</p>
+            <p class="mb-0 small text-muted">Phone: @Model.ShippingPhone</p>
+        </div>
+
+        <div class="bn-card p-4">
+            <h2 class="h6 fw-bold mb-3">Payment &amp; Totals</h2>
+            <div class="d-flex justify-content-between mb-1">
+                <span>Method</span>
+                <span>Cash on Delivery</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Payment Status</span>
+                <span class="badge bg-secondary">@Model.Payment?.Status</span>
+            </div>
+            <hr />
+            <div class="d-flex justify-content-between mb-1">
+                <span>Subtotal</span>
+                <span>PKR @Model.Subtotal.ToString("N0")</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery</span>
+                <span>PKR @Model.DeliveryCharge.ToString("N0")</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-5">
+                <span>Total</span>
+                <span>PKR @Model.TotalAmount.ToString("N0")</span>
+            </div>
+        </div>
+    </div>
+</div>

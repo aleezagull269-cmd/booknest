@@ -1,0 +1,51 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Manage Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Products</h1>
+    <a asp-action="CreateProduct" class="btn btn-bn-primary">+ Add Product</a>
+</div>
+
+<div class="bn-card p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@p.Name</td>
+                        <td>@p.ProductType</td>
+                        <td>@p.Category?.Name</td>
+                        <td>PKR @p.Price.ToString("N0")</td>
+                        <td>@p.StockQuantity</td>
+                        <td>
+                            <span class="badge @(p.IsActive ? "bg-success" : "bg-secondary")">
+                                @(p.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="EditProduct" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="DeleteProduct" asp-route-id="@p.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this product?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,128 @@
+@model SalesReportViewModel
+@{
+    ViewData["Title"] = "Sales Reports";
+}
+
+<h1 class="h3 fw-bold mb-4">Sales &amp; Order Reports</h1>
+
+<form method="get" asp-action="Reports" class="bn-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">From Date</label>
+            <input type="date" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">To Date</label>
+            <input type="date" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-4 d-grid">
+            <button type="submit" class="btn btn-bn-primary">Filter Report</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="bn-kpi-card">
+            <div class="small text-muted">Delivered Orders (Selected Range)</div>
+            <div class="fs-3 fw-bold">@Model.TotalDeliveredOrders</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="bn-kpi-card" style="border-left-color: var(--bn-accent);">
+            <div class="small text-muted">Delivered Revenue (Selected Range)</div>
+            <div class="fs-3 fw-bold">PKR @Model.TotalDeliveredRevenue.ToString("N0")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="bn-card p-3 h-100">
+            <h2 class="h5 fw-bold mb-3">Order Status Report</h2>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.OrderStatusBreakdown)
+                    {
+                        <tr>
+                            <td>@s.Status</td>
+                            <td>@s.Count</td>
+                            <td>PKR @s.TotalAmount.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="bn-card p-3 h-100">
+            <h2 class="h5 fw-bold mb-3">Product-Wise Sales (Delivered)</h2>
+            @if (Model.ProductSales.Count == 0)
+            {
+                <p class="text-muted small mb-0">No delivered sales in this date range.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Units</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.ProductSales)
+                        {
+                            <tr>
+                                <td>@p.ProductName</td>
+                                <td>@p.UnitsSold</td>
+                                <td>PKR @p.Revenue.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="bn-card p-3 h-100">
+            <h2 class="h5 fw-bold mb-3">Daily Delivered Sales</h2>
+            @if (Model.DailySales.Count == 0)
+            {
+                <p class="text-muted small mb-0">No delivered sales in this date range.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Orders</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.DailySales)
+                        {
+                            <tr>
+                                <td>@d.Date.ToString("dd MMM yyyy")</td>
+                                <td>@d.OrderCount</td>
+                                <td>PKR @d.TotalRevenue.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

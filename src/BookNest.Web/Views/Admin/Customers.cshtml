@@ -1,0 +1,34 @@
+@model List<AdminCustomerRow>
+@{
+    ViewData["Title"] = "Registered Customers";
+}
+
+<h1 class="h3 fw-bold mb-4">Registered Customers</h1>
+
+<div class="bn-card p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Orders</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.FullName</td>
+                        <td>@c.Email</td>
+                        <td>@(c.Phone ?? "-")</td>
+                        <td>@c.OrderCount</td>
+                        <td>@c.JoinedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

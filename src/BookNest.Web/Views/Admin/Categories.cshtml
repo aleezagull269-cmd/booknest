@@ -1,0 +1,39 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Categories</h1>
+    <a asp-action="CreateCategory" class="btn btn-bn-primary">+ Add Category</a>
+</div>
+
+<div class="bn-card p-3">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Products</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@c.Name</td>
+                    <td class="small text-muted">@c.Description</td>
+                    <td>@c.Products.Count</td>
+                    <td class="text-end">
+                        <a asp-action="EditCategory" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <form asp-action="DeleteCategory" asp-route-id="@c.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this category?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

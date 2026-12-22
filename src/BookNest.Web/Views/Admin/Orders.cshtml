@@ -1,0 +1,52 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Manage Orders";
+    var selectedStatus = ViewBag.SelectedStatus as OrderStatus?;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <h1 class="h3 fw-bold mb-0">Orders</h1>
+    <form method="get" asp-action="Orders" class="d-flex gap-2">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(selectedStatus == s)">@s</option>
+            }
+        </select>
+    </form>
+</div>
+
+<div class="bn-card p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@o.OrderNumber</td>
+                        <td>@(o.User?.Profile?.FullName ?? o.User?.Email)</td>
+                        <td>@o.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge bg-primary">@o.Status</span></td>
+                        <td><span class="badge bg-secondary">@o.Payment?.Status</span></td>
+                        <td class="fw-semibold">PKR @o.TotalAmount.ToString("N0")</td>
+                        <td class="text-end">
+                            <a asp-action="OrderDetails" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Manage</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
