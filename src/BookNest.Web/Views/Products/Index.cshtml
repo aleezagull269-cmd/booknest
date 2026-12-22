@@ -1,0 +1,122 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Shop Catalog";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">BookNest Catalog</h1>
+        <p class="text-muted mb-0">@Model.TotalItems item(s) found</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="bn-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Search by Name, Author, or Brand</label>
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="e.g., Umera Ahmad, Clean Code, Dollar..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Sort By</label>
+            <select name="sort" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Sort))">Newest First</option>
+                <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: Low to High</option>
+                <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: High to Low</option>
+                <option value="name" selected="@(Model.Sort == "name")">Name (A-Z)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-bn-primary">Apply</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Products.Count == 0)
+{
+    <div class="bn-card p-5 text-center text-muted">
+        <p class="mb-2">No products matched your search criteria.</p>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var product in Model.Products)
+        {
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="bn-card h-100 d-flex flex-column">
+                    @if (!string.IsNullOrEmpty(product.ImageFileName))
+                    {
+                        <img src="/uploads/@product.ImageFileName" class="bn-product-img" alt="@product.Name" />
+                    }
+                    else
+                    {
+                        <div class="bn-product-placeholder">
+                            <span class="badge bg-dark mb-2">@product.ProductType</span>
+                            <span>@product.Name</span>
+                        </div>
+                    }
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <small class="text-muted">@product.Category?.Name</small>
+                            @if (product.IsAvailable)
+                            {
+                                <span class="badge bg-success-subtle text-success">In Stock (@product.StockQuantity)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger">Out of Stock</span>
+                            }
+                        </div>
+                        <h2 class="h6 fw-bold mb-1">
+                            <a asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none text-dark">
+                                @product.Name
+                            </a>
+                        </h2>
+                        @if (!string.IsNullOrEmpty(product.Author))
+                        {
+                            <small class="text-muted mb-2">by @product.Author</small>
+                        }
+                        else if (!string.IsNullOrEmpty(product.Brand))
+                        {
+                            <small class="text-muted mb-2">Brand: @product.Brand</small>
+                        }
+
+                        <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+                            <span class="bn-price">PKR @product.Price.ToString("N0")</span>
+                            <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-bn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Product pagination">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-categoryId="@Model.CategoryId"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-page="@i">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}

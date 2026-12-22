@@ -1,0 +1,142 @@
+@model ProductDetailsViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index">Catalog</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@p.Name</li>
+    </ol>
+</nav>
+
+<div class="bn-card p-4 mb-4">
+    <div class="row g-4">
+        <div class="col-md-5">
+            @if (!string.IsNullOrEmpty(p.ImageFileName))
+            {
+                <img src="/uploads/@p.ImageFileName" class="img-fluid rounded w-100" style="max-height: 420px; object-fit: cover;" alt="@p.Name" />
+            }
+            else
+            {
+                <div class="bn-product-placeholder rounded" style="height: 360px;">
+                    <span class="badge bg-dark mb-2">@p.ProductType</span>
+                    <span class="fs-5">@p.Name</span>
+                </div>
+            }
+        </div>
+        <div class="col-md-7 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-secondary">@p.Category?.Name</span>
+                <span class="badge bg-light text-dark border">@p.ProductType</span>
+                @if (p.IsAvailable)
+                {
+                    <span class="badge bg-success">In Stock (@p.StockQuantity available)</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Out of Stock</span>
+                }
+            </div>
+
+            <h1 class="h3 fw-bold mb-2">@p.Name</h1>
+
+            @if (Model.VisibleReviews.Count > 0)
+            {
+                <div class="mb-2 text-warning fw-semibold">
+                    Rating: @Model.AverageRating.ToString("0.0") / 5.0
+                    <span class="text-muted small">(@Model.VisibleReviews.Count review(s))</span>
+                </div>
+            }
+
+            <div class="fs-3 fw-bold mb-3" style="color: var(--bn-primary);">
+                PKR @p.Price.ToString("N0")
+            </div>
+
+            <p class="text-muted mb-3">@(p.Description ?? "No description available.")</p>
+
+            <ul class="list-unstyled small mb-4">
+                @if (p.ProductType == ProductType.Book)
+                {
+                    if (!string.IsNullOrEmpty(p.Author)) { <li><strong>Author:</strong> @p.Author</li> }
+                    if (!string.IsNullOrEmpty(p.ISBN)) { <li><strong>ISBN:</strong> @p.ISBN</li> }
+                    if (!string.IsNullOrEmpty(p.Publisher)) { <li><strong>Publisher:</strong> @p.Publisher</li> }
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(p.Brand)) { <li><strong>Brand:</strong> @p.Brand</li> }
+                }
+            </ul>
+
+            <div class="mt-auto">
+                @if (p.IsAvailable)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex align-items-center gap-2">
+                        <input type="hidden" name="productId" value="@p.Id" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Details", new { id = p.Id })" />
+                        <input type="number" name="quantity" value="1" min="1" max="@p.StockQuantity"
+                               class="form-control" style="width: 90px;" />
+                        <button type="submit" class="btn btn-bn-accent px-4">Add to Cart</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-secondary" disabled>Currently Out of Stock</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="bn-card p-4">
+    <h2 class="h5 fw-bold mb-3">Customer Reviews</h2>
+
+    @if (Model.CanReview)
+    {
+        <form asp-action="AddReview" method="post" class="border rounded p-3 mb-4 bg-light">
+            <input type="hidden" name="ProductId" value="@p.Id" />
+            <h3 class="h6 fw-bold mb-2">Write a Review (Verified Delivered Buyer)</h3>
+            <div class="row g-2 mb-2">
+                <div class="col-md-3">
+                    <label class="form-label small">Rating (1-5)</label>
+                    <select name="Rating" class="form-select" required>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Very Good</option>
+                        <option value="3">3 - Good</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="1">1 - Poor</option>
+                    </select>
+                </div>
+                <div class="col-md-9">
+                    <label class="form-label small">Comment</label>
+                    <textarea name="Comment" rows="2" class="form-control" required maxlength="1000"
+                              placeholder="Share your experience with this item..."></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-bn-primary">Submit Review</button>
+        </form>
+    }
+
+    @if (Model.VisibleReviews.Count == 0)
+    {
+        <p class="text-muted mb-0">No reviews yet. Customers who receive this product can leave a review.</p>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var review in Model.VisibleReviews)
+            {
+                <div class="list-group-item px-0">
+                    <div class="d-flex justify-content-between">
+                        <strong>@(review.User?.Profile?.FullName ?? "BookNest Customer")</strong>
+                        <small class="text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                    </div>
+                    <div class="text-warning small mb-1">Rating: @review.Rating / 5</div>
+                    <p class="mb-0">@review.Comment</p>
+                </div>
+            }
+        </div>
+    }
+</section>
