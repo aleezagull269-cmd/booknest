@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: booknest-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booknest-web
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Docker}"
+      ConnectionStrings__DefaultConnection: "${ConnectionStrings__DefaultConnection}"
+      Admin__Email: "${Admin__Email}"
+      Admin__Password: "${Admin__Password}"
+      Uploads__Path: "${Uploads__Path:-/app/uploads}"
+      Keys__Path: "${Keys__Path:-/app/keys}"
+    volumes:
+      - uploads_data:/app/uploads
+      - keys_data:/app/keys
+
+volumes:
+  sql_data:
+  uploads_data:
+  keys_data:
