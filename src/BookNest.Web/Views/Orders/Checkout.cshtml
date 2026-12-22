@@ -1,0 +1,86 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="h3 fw-bold mb-4">Checkout (Cash on Delivery)</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="bn-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">1. Select Delivery Address</h2>
+                <a asp-controller="Profile" asp-action="AddAddress" class="btn btn-sm btn-outline-primary">+ Add Address</a>
+            </div>
+
+            @if (Model.Addresses.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    You do not have any saved delivery addresses yet.
+                    <a asp-controller="Profile" asp-action="AddAddress" class="alert-link">Add a delivery address</a> first.
+                </div>
+            }
+            else
+            {
+                <form asp-action="Checkout" method="post">
+                    <div class="mb-4">
+                        @foreach (var addr in Model.Addresses)
+                        {
+                            <div class="form-check border rounded p-3 mb-2">
+                                <input class="form-check-input" type="radio" name="SelectedAddressId"
+                                       id="addr_@addr.Id" value="@addr.Id"
+                                       checked="@(addr.Id == Model.SelectedAddressId)" />
+                                <label class="form-check-label w-100" for="addr_@addr.Id">
+                                    <strong>@addr.Label</strong> — @addr.RecipientName (@addr.Phone)
+                                    <div class="small text-muted">@addr.StreetAddress, @addr.City @addr.PostalCode</div>
+                                </label>
+                            </div>
+                        }
+                    </div>
+
+                    <h2 class="h5 fw-bold mb-2">2. Payment Method</h2>
+                    <div class="border rounded p-3 mb-4 bg-light">
+                        <strong>Cash on Delivery (COD)</strong>
+                        <p class="small text-muted mb-0">Pay in cash (PKR) when your parcel arrives at your doorstep. No card details required.</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-bn-accent btn-lg w-100">
+                        Place Order — PKR @Model.Total.ToString("N0")
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="bn-card p-4">
+            <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+            <ul class="list-group list-group-flush mb-3">
+                @foreach (var item in Model.Items)
+                {
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <div>
+                            <div class="fw-semibold">@item.Product?.Name</div>
+                            <small class="text-muted">Qty: @item.Quantity &times; PKR @item.Product?.Price.ToString("N0")</small>
+                        </div>
+                        <span class="fw-semibold">PKR @((item.Product!.Price * item.Quantity).ToString("N0"))</span>
+                    </li>
+                }
+            </ul>
+
+            <div class="d-flex justify-content-between mb-1">
+                <span>Subtotal</span>
+                <span>PKR @Model.Subtotal.ToString("N0")</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery Charge</span>
+                <span>@(Model.DeliveryCharge == 0 ? "FREE" : $"PKR {Model.DeliveryCharge:N0}")</span>
+            </div>
+            <hr />
+            <div class="d-flex justify-content-between fw-bold fs-5">
+                <span>Payable Total</span>
+                <span>PKR @Model.Total.ToString("N0")</span>
+            </div>
+        </div>
+    </div>
+</div>
