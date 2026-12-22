@@ -1,0 +1,100 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1 class="h3 fw-bold mb-4">Your Shopping Cart</h1>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="bn-card p-5 text-center">
+        <p class="text-muted mb-3">Your cart is currently empty.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-bn-primary">Browse Books &amp; Stationery</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="bn-card p-3">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th style="width: 150px;">Quantity</th>
+                                <th>Line Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                var product = item.Product!;
+                                var lineTotal = product.Price * item.Quantity;
+                                var stockWarn = !product.IsActive || product.StockQuantity < item.Quantity;
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
+                                           class="fw-semibold text-decoration-none text-dark">@product.Name</a>
+                                        @if (stockWarn)
+                                        {
+                                            <div class="text-danger small">Only @product.StockQuantity left in stock!</div>
+                                        }
+                                    </td>
+                                    <td>PKR @product.Price.ToString("N0")</td>
+                                    <td>
+                                        <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="@product.StockQuantity"
+                                                   class="form-control form-control-sm" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                                        </form>
+                                    </td>
+                                    <td class="fw-semibold">PKR @lineTotal.ToString("N0")</td>
+                                    <td>
+                                        <form asp-action="Remove" method="post">
+                                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bn-card p-4">
+                <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <span>PKR @Model.Subtotal.ToString("N0")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Delivery Charge</span>
+                    <span>@(Model.DeliveryCharge == 0 ? "FREE" : $"PKR {Model.DeliveryCharge:N0}")</span>
+                </div>
+                <small class="text-muted d-block mb-3">Free delivery on orders of PKR 3,000 or more.</small>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                    <span>Total</span>
+                    <span>PKR @Model.Total.ToString("N0")</span>
+                </div>
+
+                @if (Model.HasStockIssues)
+                {
+                    <div class="alert alert-warning small">Please adjust quantities to match available stock before checkout.</div>
+                    <button type="button" class="btn btn-secondary w-100" disabled>Proceed to Checkout</button>
+                }
+                else
+                {
+                    <a asp-controller="Orders" asp-action="Checkout" class="btn btn-bn-accent w-100">Proceed to Checkout</a>
+                }
+            </div>
+        </div>
+    </div>
+}
