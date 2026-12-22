@@ -1,0 +1,28 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+*.trx
+coverage*.xml
+
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+appsettings.Development.json
+appsettings.Production.json
+
+# Runtime uploads & keys
+src/BookNest.Web/wwwroot/uploads/
+uploads/
+keys/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

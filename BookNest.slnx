@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BookNest.Web/BookNest.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BookNest.Tests/BookNest.Tests.csproj" />
+  </Folder>
+</Solution>
